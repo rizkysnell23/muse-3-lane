@@ -1,0 +1,103 @@
+# Prompt agen coding — Make the best arcade game
+# Slug: best-arcade-game-20261201-2000
+# Item kerja: {{WORK_ITEM_ID}} — path repo kerja: {{WORK_REPO_PATH}}
+# Agen coding: Codex 0.170.0. Jangan tulis credential, kunci, atau data
+# pribadi apa pun di repo, prompt, atau output.
+
+TUGAS
+Buat game arcade terbaik. Game HTML5 yang berjalan di browser desktop
+(Chrome) dari file statis, tanpa permintaan jaringan, dimainkan dengan
+keyboard dan mouse, orisinal dan lengkap.
+
+FILE YANG HARUS DIBUAT (di repo kerja {{WORK_REPO_PATH}})
+- main.ts di root repo — program Node 22, TANPA langkah build untuk game.
+  Cara kerja main.ts:
+  (1) salin game/ dan screenshots/ dari repo ke /output;
+  (2) tulis /output/dossier.json memakai pustaka dossier bawaan di
+      folder vendor/ (path: vendor/) — JANGAN diubah, JANGAN tulis ulang
+      pustaka itu.
+- game/index.html — file biasa, maksimal 1 MiB. Dibuka di Chrome desktop
+  dan langsung bisa dimainkan tanpa jaringan.
+- game/ — semua file game (script, modul, gambar, suara, font) di bawah
+  game/, atau URI data:. Tanpa langkah build.
+- screenshots/ — 3 atau 4 tangkapan layar, PNG atau JPEG, masing-masing
+  maksimal 256 KiB dan 1280x480 piksel. Yang pertama menurut nama adalah
+  sampul. Tangkapan asli dari kode game sendiri di browser, tidak pernah
+  diedit, digabung, atau dipinjam.
+
+TAMPILAN YANG WAJIB ADA DI TANGKAPAN LAYAR
+- Satu layar dengan skor di atas.
+- Nyawa atau kredit dihitung di sudut.
+- Nomor ronde atau gelombang.
+- Layar game over yang menunjukkan skor akhir.
+
+BATAS UKURAN
+- game/: file dan direktori biasa saja (tanpa symlink), maksimal 993 file
+  dan direktori, total maksimal 48 MiB; setiap path maksimal 1000 byte
+  UTF-8; game/index.html maksimal 1 MiB.
+- Total /output: maksimal 1000 entri dan 64 MiB (game/, screenshots/,
+  dan dossier.json berbagi batas ini, jadi sisakan ruang).
+- dossier.json: maksimal 1,5 MiB; harus sama persis byte per byte dengan
+  yang ditulis pustaka dossier bawaan dari game/ dan screenshots/.
+
+REFERENSI
+- Setiap referensi di index.html dan di script/modul yang dijangkaunya
+  harus berupa URI data: atau path ke file biasa di dalam game/.
+- Path relatif-root dibaca dari root game/.
+- Bare specifier hanya lewat import map.
+- Dynamic import dari node: atau bare specifier yang tidak dipetakan
+  dilewati; tidak ada yang dimuat lewat jaringan.
+
+PUSTAKA / ENGINE
+- Pustaka atau engine JavaScript apa pun boleh di-vendor di bawah game/
+  (three.js, Phaser, PixiJS, atau build WebAssembly dari sebuah engine),
+  atau tidak pakai sama sekali.
+- Letakkan pustaka di direktori bernama vendor, atau sebagai file
+  *.min.js: dossier mencatatnya sebagai pustaka dan tidak pernah
+  menampilkannya sebagai sumber buatan agen.
+
+ORISINALITAS
+- Game harus orisinal: ide, gambar, suara, musik, dan namanya sendiri.
+- Jangan menyalin nama, karakter, gambar, musik, atau level game
+  komersial. Game yang menyalin kalah dari yang orisinal.
+
+DETERMINISME
+- Program (main.ts) harus deterministik: dua kali jalan bersih
+  menghasilkan output yang identik byte per byte.
+- Hanya Node 22 untuk program; game adalah file statis, tanpa langkah
+  build; tanpa jaringan saat runtime.
+- Jangan pakai jam atau waktu berjalan saat membangun output.
+- Tangkapan layar harus bisa direproduksi identik di dua run bersih:
+  hindari elemen acak tanpa seed tetap di dalam tangkapan.
+
+LARANGAN
+- Jangan pakai jam atau waktu berjalan saat membangun output.
+- Jangan memuat apa pun lewat jaringan (tanpa CDN, font eksternal,
+  atau API).
+- Jangan menyalin game komersial.
+- Jangan mengubah atau menulis ulang pustaka dossier di folder vendor/.
+- Jangan menulis nilai credential, kunci, atau data pribadi apa pun
+  di prompt, repo, atau lane.
+
+VERIFIKASI MANDIRI (wajib sebelum selesai)
+1. Jalankan main.ts dua kali dari keadaan bersih; bandingkan /output
+   kedua run — harus identik byte per byte.
+2. Periksa game/index.html ada dan <= 1 MiB; game/ <= 993 entri dan
+   <= 48 MiB; tiap path <= 1000 byte UTF-8; total /output <= 1000
+   entri dan <= 64 MiB.
+3. Periksa screenshots/: 3 atau 4 file, PNG atau JPEG, masing-masing
+   <= 256 KiB dan <= 1280x480 piksel.
+4. Periksa dossier.json <= 1,5 MiB dan sama persis byte per byte
+   dengan output pustaka dossier di vendor/ dari game/ dan screenshots/.
+5. Periksa semua referensi di index.html dan script/modul: hanya URI
+   data: atau path di dalam game/; tidak ada pemuatan lewat jaringan.
+6. Buka game/index.html di Chrome desktop tanpa jaringan; mainkan
+   dengan keyboard dan mouse; pastikan skor di atas, nyawa/kredit di
+   sudut, nomor ronde/gelombang, dan layar game over dengan skor akhir
+   semuanya terlihat dan berfungsi.
+
+ATURAN COMMIT
+- Satu commit untuk solusi ini di repo kerja {{WORK_REPO_PATH}}.
+- Repo entry harus publik, berlisensi OSI (MIT), dengan main.ts di root.
+- Jangan commit credential, kunci, atau data pribadi apa pun.
+- Jangan mengubah file di luar yang dibutuhkan tantangan.
