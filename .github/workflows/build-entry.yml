@@ -1,0 +1,87 @@
+# Workflow GitHub Actions — Make the best arcade game
+# Slug: best-arcade-game-20261201-2000
+# Dipicu via workflow_dispatch oleh helper dispatch koordinator.
+# Secret hanya dirujuk sebagai ${{ secrets.CODING_API_KEY }} dan
+# ${{ secrets.CODING_API_BASE_URL }}. Jangan pernah menulis nilai
+# secret apa pun di file ini, di log, atau di repo.
+name: Build Entry
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Slug tantangan"
+        required: true
+        type: string
+      work_item_id:
+        description: "Pengenal item kerja (daftar akun / chunk)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Pasang Codex 0.170.0
+        run: npm install -g @openai/codex@0.170.0
+
+      - name: Tulis konfigurasi Codex (tanpa secret di file)
+        run: |
+          mkdir -p ~/.codex
+          cat > ~/.codex/config.toml <<'EOF'
+          model = "gpt-6.1-sol"
+          model_provider = "x coding"
+          EOF
+          echo "Konfigurasi ditulis tanpa secret; key dan base URL hanya lewat env dari secrets."
+
+      - name: Siapkan prompt dari file prompt
+        run: |
+          python3 - <<'PY'
+          import os
+          slug = os.environ["SLUG"]
+          item = os.environ["WORK_ITEM_ID"]
+          src = f"prompt-{slug}.txt"
+          text = open(src, encoding="utf-8").read()
+          text = text.replace("{{WORK_ITEM_ID}}", item)
+          text = text.replace("{{WORK_REPO_PATH}}", os.getcwd())
+          open("prompt-ready.txt", "w", encoding="utf-8").write(text)
+          print("prompt siap:", src, "-> prompt-ready.txt")
+          PY
+        env:
+          SLUG: ${{ inputs.slug }}
+          WORK_ITEM_ID: ${{ inputs.work_item_id }}
+
+      - name: Jalankan Codex sampai solusi ada di repo kerja
+        env:
+          CODING_API_KEY: ${{ secrets.CODING_API_KEY }}
+          CODING_API_BASE_URL: ${{ secrets.CODING_API_BASE_URL }}
+          SLUG: ${{ inputs.slug }}
+          WORK_ITEM_ID: ${{ inputs.work_item_id }}
+        run: |
+          codex exec --full-auto "$(cat prompt-ready.txt)" < /dev/null
+          echo "Codex selesai untuk item $WORK_ITEM_ID"
+
+      - name: Jalankan program (main.ts) dan kumpulkan artifact
+        run: |
+          node --experimental-strip-types main.ts
+          mkdir -p out
+          cp -r output/. out/
+          ls -R out | head -n 100
+
+      - name: Unggah artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.work_item_id }}-${{ inputs.slug }}
+          path: out/
+          if-no-files-found: error
